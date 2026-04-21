@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepTrace Control hub— Corex Rwanda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #05080f;
+            --bg2: #090e1c;
+            --bg3: #0d1326;
+            --bg4: #141c30;
+            --grn: #00d48a;
+            --grn2: #008f5e;
+            --grn3: #002418;
+            --blu: #2080ff;
+            --cyn: #00c8ff;
+            --cyn2: #004a60;
+            --amb: #ffaa00;
+            --amb2: #6a3800;
+            --red: #ff3a3a;
+            --pur: #a060ff;
+            --txt: #a8c0d8;
+            --muted: #384e64;
+            --dim: #101828;
+            --line: #18243a;
+            --mono: 'IBM Plex Mono', monospace;
+            --sans: 'IBM Plex Sans', sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--txt);
+            font-family: var(--mono);
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .os {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            height: 36px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--grn);
+            letter-spacing: .18em;
+            font-family: var(--sans);
+        }
+
+        .logo span {
+            color: var(--txt);
+            font-weight: 400;
+            font-size: 10px;
+            letter-spacing: .15em;
+            margin-left: 8px;
+        }
+
+        .tb-pills {
+            display: flex;
+            gap: 5px;
+        }
+
+        .pill {
+            font-size: 8px;
+            padding: 2px 8px;
+            border-radius: 2px;
+            letter-spacing: .1em;
+        }
+
+        .p-ok {
+            background: var(--grn3);
+            color: var(--grn);
+            border: 1px solid var(--grn2);
+        }
+
+        .p-warn {
+            background: var(--amb2);
+            color: var(--amb);
+            border: 1px solid #8a5000;
+        }
+
+        .p-off {
+            background: #1a0808;
+            color: #ff6060;
+            border: 1px solid #6a0000;
+        }
+
+        .p-blu {
+            background: var(--cyn2);
+            color: var(--cyn);
+            border: 1px solid #007090;
+        }
+
+        .tb-r {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .clk {
+            font-size: 10px;
+            color: var(--txt);
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: center;
+            background: var(--bg3);
+            border-bottom: 1px solid var(--line);
+            padding: 5px 14px;
+            gap: 0;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .pstep {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 3px;
+            border: 1px solid var(--line);
+            background: var(--bg);
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .pstep.done {
+            border-color: var(--grn2);
+            background: var(--grn3);
+        }
+
+        .pstep.active {
+            border-color: var(--cyn);
+            background: var(--cyn2);
+        }
+
+        .pstep.locked {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .pstep-num {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: var(--muted);
+        }
+
+        .pstep.done .pstep-num {
+            background: var(--grn2);
+            color: #000;
+        }
+
+        .pstep.active .pstep-num {
+            background: var(--cyn);
+            color: #000;
+        }
+
+        .pstep-label {
+            font-size: 8px;
+            letter-spacing: .08em;
+        }
+
+        .pstep.done .pstep-label {
+            color: var(--grn);
+        }
+
+        .pstep.active .pstep-label {
+            color: var(--cyn);
+        }
+
+        .parrow {
+            color: var(--muted);
+            padding: 0 5px;
+            font-size: 11px;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 192px 1fr 188px;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .col-l,
+        .col-r {
+            background: var(--bg2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .col-l {
+            border-right: 1px solid var(--line);
+        }
+
+        .col-r {
+            border-left: 1px solid var(--line);
+        }
+
+        .ph {
+            font-size: 8px;
+            letter-spacing: .16em;
+            color: var(--muted);
+            padding: 4px 9px;
+            background: var(--bg3);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .ph .live {
+            color: var(--grn);
+            font-size: 8px;
+        }
+
+        .ph .warn {
+            color: var(--amb);
+            font-size: 8px;
+        }
+
+        .radar-wrap {
+            padding: 9px;
+            display: flex;
+            justify-content: center;
+            background: var(--bg2);
+            flex-shrink: 0;
+        }
+
+        #rc {
+            display: block;
+            border-radius: 50%;
+        }
+
+        .tele {
+            padding: 4px 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .tr {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px solid var(--dim);
+        }
+
+        .tk {
+            color: var(--muted);
+            font-size: 8px;
+            letter-spacing: .06em;
+        }
+
+        .tv {
+            font-size: 9px;
+            color: var(--grn);
+        }
+
+        .tv.w {
+            color: var(--amb);
+        }
+
+        .tv.r {
+            color: var(--red);
+        }
+
+        .tv.b {
+            color: var(--cyn);
+        }
+
+        .joy-section {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .joy-title {
+            font-size: 8px;
+            color: var(--muted);
+            letter-spacing: .12em;
+        }
+
+        .joy-outer {
+            width: 118px;
+            height: 118px;
+            border-radius: 50%;
+            background: var(--bg3);
+            border: 1px solid var(--line);
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .joy-knob {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--bg4);
+            border: 1px solid var(--grn2);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .joy-knob::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--grn);
+            opacity: .7;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .drill-row {
+            display: flex;
+            gap: 5px;
+            width: 100%;
+        }
+
+        .dbtn {
+            flex: 1;
+            padding: 5px 0;
+            background: var(--bg3);
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            color: var(--txt);
+            font-family: var(--mono);
+            font-size: 8px;
+            letter-spacing: .1em;
+            cursor: pointer;
+            text-align: center;
+            user-select: none;
+            transition: all .1s;
+        }
+
+        .dbtn:hover {
+            background: var(--bg4);
+        }
+
+        .dbtn.a-drill {
+            background: var(--grn3);
+            border-color: var(--grn);
+            color: var(--grn);
+        }
+
+        .dbtn.a-ret {
+            background: #1a1000;
+            border-color: var(--amb);
+            color: var(--amb);
+        }
+
+        .dbtn.disabled {
+            opacity: .3;
+            cursor: not-allowed;
+        }
+
+        .center {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            overflow: hidden;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .tab {
+            padding: 7px 14px;
+            font-size: 8px;
+            letter-spacing: .12em;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all .15s;
+        }
+
+        .tab.on {
+            color: var(--grn);
+            border-bottom-color: var(--grn);
+        }
+
+        .tab:hover:not(.on) {
+            color: var(--txt);
+        }
+
+        .view {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+        }
+
+        #mc {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hud-tl {
+            position: absolute;
+            top: 7px;
+            left: 7px;
+            background: rgba(5, 8, 15, .88);
+            border: 1px solid var(--line);
+            padding: 3px 7px;
+            border-radius: 2px;
+            font-size: 8px;
+            color: var(--muted);
+            letter-spacing: .1em;
+            pointer-events: none;
+        }
+
+        .hud-tr {
+            position: absolute;
+            top: 7px;
+            right: 7px;
+            background: rgba(5, 8, 15, .88);
+            border: 1px solid var(--amb2);
+            padding: 3px 7px;
+            border-radius: 2px;
+            font-size: 8px;
+            color: var(--amb);
+            letter-spacing: .1em;
+            display: none;
+            pointer-events: none;
+        }
+
+        .ctrl {
+            background: var(--bg2);
+            border-top: 1px solid var(--line);
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .abtn {
+            padding: 5px 11px;
+            border-radius: 2px;
+            border: none;
+            font-family: var(--mono);
+            font-size: 8px;
+            letter-spacing: .1em;
+            cursor: pointer;
+            transition: all .1s;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .b-drone {
+            background: #0a1830;
+            color: var(--blu);
+            border: 1px solid #1a3a80;
+        }
+
+        .b-drone:hover {
+            background: #1a3a80;
+            color: #fff;
+        }
+
+        .b-drone.on {
+            background: var(--blu);
+            color: #fff;
+            animation: pb .7s infinite alternate;
+        }
+
+        .b-mark {
+            background: #1a1000;
+            color: var(--amb);
+            border: 1px solid var(--amb2);
+        }
+
+        .b-mark:hover {
+            background: var(--amb2);
+            color: #fff;
+        }
+
+        .b-mark.on {
+            background: var(--amb);
+            color: #000;
+        }
+
+        .b-snake {
+            background: var(--grn3);
+            color: var(--grn);
+            border: 1px solid var(--grn2);
+        }
+
+        .b-snake:hover {
+            background: var(--grn2);
+            color: #000;
+        }
+
+        .b-snake.on {
+            background: var(--grn);
+            color: #000;
+            animation: pb .7s infinite alternate;
+        }
+
+        .b-proc {
+            background: var(--cyn2);
+            color: var(--cyn);
+            border: 1px solid #006a80;
+        }
+
+        .b-proc:hover {
+            background: #006a80;
+            color: #fff;
+        }
+
+        .b-proc.on {
+            background: var(--cyn);
+            color: #000;
+            animation: pb .7s infinite alternate;
+        }
+
+        .b-stop {
+            background: #180808;
+            color: var(--red);
+            border: 1px solid #6a0808;
+        }
+
+        .b-stop:hover {
+            background: #6a0808;
+            color: #fff;
+        }
+
+        .abtn.disabled {
+            opacity: .3;
+            cursor: not-allowed;
+        }
+
+        .sline {
+            flex: 1;
+            font-size: 8px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 60px;
+        }
+
+        .sline b {
+            color: var(--grn);
+        }
+
+        .dhud {
+            font-size: 9px;
+            color: var(--amb);
+            border: 1px solid var(--amb2);
+            padding: 3px 8px;
+            border-radius: 2px;
+            background: #0f0800;
+            white-space: nowrap;
+        }
+
+        @keyframes pb {
+            from {
+                opacity: .6
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .log-box {
+            height: 100px;
+            overflow-y: auto;
+            padding: 3px 7px;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 1px;
+            flex-shrink: 0;
+        }
+
+        .le {
+            display: flex;
+            gap: 5px;
+            padding: 1px 0;
+        }
+
+        .lt {
+            color: var(--muted);
+            font-size: 7px;
+            flex-shrink: 0;
+        }
+
+        .lg {
+            color: var(--grn);
+            font-size: 8px;
+        }
+
+        .la {
+            color: var(--amb);
+            font-size: 8px;
+        }
+
+        .lr {
+            color: var(--red);
+            font-size: 8px;
+        }
+
+        .li {
+            color: var(--cyn);
+            font-size: 8px;
+        }
+
+        #ws {
+            display: block;
+            background: var(--bg);
+        }
+
+        .comp-wrap {
+            padding: 5px 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .ci {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .ch {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .cn {
+            font-size: 7px;
+            color: var(--muted);
+            letter-spacing: .06em;
+        }
+
+        .cpct {
+            font-size: 8px;
+        }
+
+        .ct {
+            height: 3px;
+            background: var(--dim);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .cf {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1.4s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .meas-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3px;
+            padding: 5px 9px;
+        }
+
+        .mcard {
+            background: var(--bg3);
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            padding: 4px 6px;
+        }
+
+        .mv {
+            font-size: 10px;
+            color: var(--cyn);
+            font-weight: 500;
+        }
+
+        .mk {
+            font-size: 7px;
+            color: var(--muted);
+            letter-spacing: .05em;
+        }
+
+        .results-panel {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border-top: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        .rp-col {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .rp-col:first-child {
+            border-right: 1px solid var(--line);
+        }
+
+        #canvas3d,
+        #canvas2d {
+            display: block;
+            width: 100%;
+            height: 150px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="os">
+        <div class="topbar">
+            <div class="logo">DEEPTRACE CONTROL HUB<span>COREX RWANDA</span></div>
+            <div class="tb-pills">
+                <div class="pill p-ok" id="p1">SYSTEMS OK</div>
+                <div class="pill p-ok" id="p2">GPS ACTIVATED</div>
+                <div class="pill p-warn" id="p3">AWAITING SCAN</div>
+            </div>
+            <div class="tb-r">
+                <div class="clk" id="clk">--:--:--</div>
+            </div>
+        </div>
+
+        <div class="pipeline">
+            <div class="pstep active" id="ps1">
+                <div class="pstep-num">1</div>
+                <div class="pstep-label">DRONE SCAN</div>
+            </div>
+            <div class="parrow">›</div>
+            <div class="pstep locked" id="ps2">
+                <div class="pstep-num">2</div>
+                <div class="pstep-label">MARK TARGET</div>
+            </div>
+            <div class="parrow">›</div>
+            <div class="pstep locked" id="ps3">
+                <div class="pstep-num">3</div>
+                <div class="pstep-label">DEPLOY ROBOT</div>
+            </div>
+            <div class="parrow">›</div>
+            <div class="pstep locked" id="ps4">
+                <div class="pstep-num">4</div>
+                <div class="pstep-label">SNAKE SCAN</div>
+            </div>
+            <div class="parrow">›</div>
+            <div class="pstep locked" id="ps5">
+                <div class="pstep-num">5</div>
+                <div class="pstep-label">PROCESS</div>
+            </div>
+            <div class="parrow">›</div>
+            <div class="pstep locked" id="ps6">
+                <div class="pstep-num">6</div>
+                <div class="pstep-label">RESULTS</div>
+            </div>
+        </div>
+
+        <div class="main">
+            <div class="col-l">
+                <div class="ph">RADAR — LIVE <span class="live" id="rstat">ACTIVE</span></div>
+                <div class="radar-wrap"><canvas id="rc" width="172" height="172"></canvas></div>
+                <div class="ph">TELEMETRY</div>
+                <div class="tele">
+                    <div class="tr"><span class="tk">ROBOT DEPTH</span><span class="tv" id="tdep">0.00 m</span></div>
+                    <div class="tr"><span class="tk">RPM</span><span class="tv" id="trpm">0</span></div>
+                    <div class="tr"><span class="tk">BATTERY</span><span class="tv" id="tbat">98%</span></div>
+                    <div class="tr"><span class="tk">SOIL TEMP</span><span class="tv w" id="ttemp">22°C</span></div>
+                    <div class="tr"><span class="tk">SIGNAL</span><span class="tv" id="tsig">-38 dBm</span></div>
+                    <div class="tr"><span class="tk">DRONE ALT</span><span class="tv b" id="tdalt">—</span></div>
+                    <div class="tr"><span class="tk">WAVE TX</span><span class="tv" id="twv">0</span></div>
+                </div>
+                <div class="ph">MANUAL CONTROL</div>
+                <div class="joy-section">
+                    <div class="joy-title">SNAKE ROBOT — NAVIGATION</div>
+                    <div class="joy-outer" id="joyOuter">
+                        <svg style="position:absolute;inset:0;pointer-events:none;" viewBox="0 0 118 118">
+                            <circle cx="59" cy="59" r="55" fill="none" stroke="#18243a" stroke-width="0.5" />
+                            <circle cx="59" cy="59" r="35" fill="none" stroke="#18243a" stroke-width="0.5" />
+                            <circle cx="59" cy="59" r="15" fill="none" stroke="#18243a" stroke-width="0.5" />
+                            <line x1="59" y1="4" x2="59" y2="114" stroke="#18243a" stroke-width="0.5" />
+                            <line x1="4" y1="59" x2="114" y2="59" stroke="#18243a" stroke-width="0.5" />
+                        </svg>
+                        <div class="joy-knob" id="joyKnob"></div>
+                    </div>
+                    <div class="drill-row">
+                        <div class="dbtn disabled" id="btnDrill" onmousedown="doDrill(true)" onmouseup="doDrill(false)" ontouchstart="doDrill(true)" ontouchend="doDrill(false)">DRILL</div>
+                        <div class="dbtn disabled" id="btnRet" onmousedown="doRet(true)" onmouseup="doRet(false)" ontouchstart="doRet(true)" ontouchend="doRet(false)">RETRACT</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="center">
+                <div class="tabs">
+                    <div class="tab on" onclick="setTab('drone')" id="t-drone">DRONE GPR</div>
+                    <div class="tab" onclick="setTab('snake')" id="t-snake">SNAKE ROBOT</div>
+                    <div class="tab" onclick="setTab('results')" id="t-results">RESULTS</div>
+                </div>
+                <div class="view">
+                    <canvas id="mc"></canvas>
+                    <div class="hud-tl" id="hudL">DRONE GPR · AERIAL SURVEY</div>
+                    <div class="hud-tr" id="hudR">ANOMALY DETECTED</div>
+                </div>
+                <div class="ctrl">
+                    <button class="abtn b-drone" id="bDrone" onclick="doDroneScan()">1 · DRONE SCAN</button>
+                    <button class="abtn b-mark disabled" id="bMark" onclick="doMark()">2 · MARK TARGET</button>
+                    <button class="abtn b-snake disabled" id="bSnake" onclick="doSnakeScan()">3 · SNAKE SCAN</button>
+                    <button class="abtn b-proc disabled" id="bProc" onclick="doProcess()">4 · PROCESS</button>
+                    <button class="abtn b-stop" onclick="doStop()">STOP</button>
+                    <div class="sline" id="sline">system ready — begin with <b>DRONE SCAN</b></div>
+                    <div class="dhud" id="dhud">STEP 1/6</div>
+                </div>
+                <div class="results-panel" id="resultsPanel">
+                    <div class="rp-col">
+                        <div class="ph">3D RECONSTRUCTION <span class="live">HIGH-RES</span></div>
+                        <canvas id="canvas3d"></canvas>
+                    </div>
+                    <div class="rp-col">
+                        <div class="ph">2D CROSS-SECTION <span class="live">SUBSURFACE</span></div>
+                        <canvas id="canvas2d"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-r">
+                <div class="ph">EVENT LOG</div>
+                <div class="log-box" id="logBox"></div>
+                <div class="ph">WAVE SIGNAL <span class="live">LIVE</span></div>
+                <canvas id="ws" width="188" height="66"></canvas>
+                <div class="ph">COMPOSITION <span id="compStatus" class="warn">PENDING</span></div>
+                <div class="comp-wrap" id="compWrap">
+                    <div style="font-size:8px;color:var(--muted);padding:2px 0;">awaiting snake scan + process</div>
+                </div>
+                <div class="ph">MEASUREMENTS</div>
+                <div class="meas-wrap">
+                    <div class="mcard">
+                        <div class="mv" id="mW">—</div>
+                        <div class="mk">WIDTH</div>
+                    </div>
+                    <div class="mcard">
+                        <div class="mv" id="mH">—</div>
+                        <div class="mk">HEIGHT</div>
+                    </div>
+                    <div class="mcard">
+                        <div class="mv" id="mD">—</div>
+                        <div class="mk">DEPTH EST.</div>
+                    </div>
+                    <div class="mcard">
+                        <div class="mv" id="mV">—</div>
+                        <div class="mk">VOLUME</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rc = document.getElementById('rc'),
+            rCtx = rc.getContext('2d');
+        const mc = document.getElementById('mc'),
+            mCtx = mc.getContext('2d');
+        const ws = document.getElementById('ws'),
+            wCtx = ws.getContext('2d');
+        const c3 = document.getElementById('canvas3d'),
+            ctx3 = c3.getContext('2d');
+        const c2 = document.getElementById('canvas2d'),
+            ctx2 = c2.getContext('2d');
+
+        let T = 0,
+            tab = 'drone';
+        let droneScanning = false,
+            droneDone = false;
+        let marked = false,
+            markedX = 0.55,
+            markedY = 0.62,
+            markedBlobIdx = 0;
+        let snakeScanning = false,
+            snakeDone = false;
+        let processing = false,
+            procProg = 0,
+            resultsDone = false;
+        let depth = 0,
+            drilling = false,
+            retracting = false;
+        let radarA = 0,
+            joyX = 0,
+            joyY = 0,
+            joyActive = false;
+        let waveTx = 0,
+            bat = 98,
+            rotY3d = 0,
+            drag3d = false,
+            lastMx = 0;
+        let artifactSeed = 0,
+            artifactShape = '',
+            robotX = 0.5,
+            robotLean = 0;
+        let droneSweep = 0,
+            droneXpos = 0.5;
+        let anomalyBlobs = [];
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+        setInterval(() => {
+            const d = new Date();
+            document.getElementById('clk').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+        }, 1000);
+
+        function resizeMC() {
+            const r = mc.parentElement.getBoundingClientRect();
+            mc.width = Math.floor(r.width) || 420;
+            mc.height = Math.floor(r.height) || 380;
+        }
+
+        function resizeRC() {
+            [c3, c2].forEach(c => {
+                const r = c.parentElement.getBoundingClientRect();
+                c.width = Math.floor(r.width) || 200;
+                c.height = 150;
+            });
+        }
+        window.addEventListener('resize', () => {
+            resizeMC();
+            resizeRC();
+        });
+        setTimeout(() => {
+            resizeMC();
+            resizeRC();
+        }, 80);
+
+        function log(msg, cls = 'li') {
+            const d = new Date(),
+                t = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+            const el = document.createElement('div');
+            el.className = 'le';
+            el.innerHTML = '<span class="lt">' + t + '</span><span class="' + cls + '">' + msg + '</span>';
+            const b = document.getElementById('logBox');
+            b.prepend(el);
+            if (b.children.length > 50) b.lastChild.remove();
+        }
+
+        function setStatus(msg, col) {
+            document.getElementById('sline').innerHTML = '<b style="color:' + (col || 'var(--grn)') + '">●</b> ' + msg;
+        }
+
+        function setStep(n) {
+            document.getElementById('dhud').textContent = 'STEP ' + n + '/6';
+        }
+
+        function setPipe(active) {
+            for (let i = 1; i <= 6; i++) {
+                const el = document.getElementById('ps' + i);
+                el.className = 'pstep' + (i < active ? ' done' : i === active ? ' active' : ' locked');
+            }
+        }
+
+        function setTab(name) {
+            tab = name;
+            ['drone', 'snake', 'results'].forEach(t => {
+                document.getElementById('t-' + t).classList.toggle('on', t === name);
+            });
+            const hl = document.getElementById('hudL');
+            if (name === 'drone') hl.textContent = 'DRONE GPR · AERIAL SURVEY';
+            else if (name === 'snake') hl.textContent = 'SNAKE ROBOT · SUBSURFACE CONTACT';
+            else hl.textContent = 'RESULTS · DEEP TRACE ANALYSIS';
+        }
+
+        function enableBtn(id) {
+            document.getElementById(id).classList.remove('disabled');
+        }
+
+        function setBtnOn(id, on) {
+            document.getElementById(id).classList.toggle('on', on);
+        }
+
+        function doDroneScan() {
+            if (droneScanning || droneDone) return;
+            droneScanning = true;
+            anomalyBlobs = [];
+            for (let i = 0; i < 3; i++) anomalyBlobs.push({
+                x: 0.3 + Math.random() * 0.4,
+                y: 0.45 + Math.random() * 0.3,
+                r: 0.06 + Math.random() * 0.08,
+                strength: 0.5 + Math.random() * 0.5
+            });
+            setBtnOn('bDrone', true);
+            document.getElementById('bDrone').textContent = 'SCANNING...';
+            document.getElementById('p3').className = 'pill p-ok';
+            document.getElementById('p3').textContent = 'DRONE ACTIVE';
+            setStatus('drone GPR sweep in progress — detecting subsurface anomalies', 'var(--blu)');
+            document.getElementById('tdalt').textContent = '42 m';
+            setPipe(1);
+            log('drone scan initiated — altitude 42m', 'li');
+            setTab('drone');
+            let prog = 0;
+            const iv = setInterval(() => {
+                droneSweep += 0.05;
+                prog += 0.05;
+                document.getElementById('twv').textContent = Math.round(prog * 300);
+                if (prog >= 1) {
+                    clearInterval(iv);
+                    droneScanning = false;
+                    droneDone = true;
+                    setBtnOn('bDrone', false);
+                    document.getElementById('bDrone').textContent = '1 · DONE';
+                    document.getElementById('hudR').style.display = 'block';
+                    enableBtn('bMark');
+                    setPipe(2);
+                    setStatus('drone scan complete — ' + anomalyBlobs.length + ' anomalies found — click MARK TARGET', 'var(--amb)');
+                    log(anomalyBlobs.length + ' subsurface anomalies detected', 'la');
+                    setStep(2);
+                    document.getElementById('p3').textContent = 'MARK TARGET';
+                }
+            }, 60);
+        }
+
+        function doMark() {
+            if (!droneDone || marked) return;
+            const strongest = anomalyBlobs.reduce((a, b) => b.strength > a.strength ? b : a, anomalyBlobs[0]);
+            markedX = strongest.x;
+            markedY = strongest.y;
+            markedBlobIdx = anomalyBlobs.indexOf(strongest);
+            marked = true;
+            setBtnOn('bMark', true);
+            document.getElementById('bMark').textContent = '2 · MARKED';
+            enableBtn('bSnake');
+            document.getElementById('btnDrill').classList.remove('disabled');
+            document.getElementById('btnRet').classList.remove('disabled');
+            robotX = markedX;
+            setPipe(3);
+            setStatus('target marked — deploy snake robot to coordinates', 'var(--grn)');
+            log('target marked — strongest anomaly selected', 'lg');
+            log('deploy snake robot to marked coordinates', 'la');
+            setStep(3);
+            setTab('snake');
+            document.getElementById('p3').textContent = 'DEPLOY ROBOT';
+        }
+
+        function doSnakeScan() {
+            if (!marked || snakeScanning || snakeDone) return;
+            if (depth < 0.05) {
+                log('robot not deployed — use DRILL first', 'la');
+                setStatus('drill robot into ground first', 'var(--amb)');
+                return;
+            }
+            snakeScanning = true;
+            waveTx = 0;
+            setBtnOn('bSnake', true);
+            document.getElementById('bSnake').textContent = 'SCANNING...';
+            document.getElementById('p3').textContent = 'SNAKE SCANNING';
+            setPipe(4);
+            setStatus('snake robot wave emission — high-res subsurface scan in progress', 'var(--grn)');
+            log('snake scan started at depth ' + depth.toFixed(2) + 'm', 'lg');
+            setTab('snake');
+            let prog = 0;
+            const iv = setInterval(() => {
+                prog += 0.04;
+                waveTx += 8;
+                document.getElementById('twv').textContent = waveTx;
+                if (prog >= 1) {
+                    clearInterval(iv);
+                    snakeScanning = false;
+                    snakeDone = true;
+                    setBtnOn('bSnake', false);
+                    document.getElementById('bSnake').textContent = '3 · DONE';
+                    enableBtn('bProc');
+                    setPipe(5);
+                    setStatus('snake scan complete — ' + waveTx + ' wave returns — click PROCESS', 'var(--cyn)');
+                    log(waveTx + ' high-res wave returns captured', 'li');
+                    setStep(5);
+                    document.getElementById('p3').textContent = 'PROCESS READY';
+                }
+            }, 80);
+        }
+
+        function doProcess() {
+            if (!snakeDone || processing) return;
+            processing = true;
+            procProg = 0;
+            artifactSeed = Math.random();
+            const shapes = ['urn', 'tablet', 'statue', 'vessel', 'tool', 'jar'];
+            artifactShape = shapes[Math.floor(artifactSeed * shapes.length)];
+            setBtnOn('bProc', true);
+            document.getElementById('bProc').textContent = 'PROCESSING...';
+            setPipe(6);
+            setStatus('reconstructing 3D model from ' + waveTx + ' wave returns...', 'var(--cyn)');
+            log('3D reconstruction started — shape: ' + artifactShape, 'li');
+            setTab('results');
+            document.getElementById('resultsPanel').style.display = 'grid';
+            resizeRC();
+            const w = (6 + artifactSeed * 12).toFixed(1),
+                h = (8 + artifactSeed * 18).toFixed(1),
+                d2 = (4 + artifactSeed * 10).toFixed(1);
+            const v = Math.round(w * h * d2 * 0.52);
+            document.getElementById('mW').textContent = w + 'cm';
+            document.getElementById('mH').textContent = h + 'cm';
+            document.getElementById('mD').textContent = d2 + 'm';
+            document.getElementById('mV').textContent = v + 'cm³';
+            genComps();
+            const iv = setInterval(() => {
+                procProg = Math.min(1, procProg + 0.007);
+                if (procProg >= 1) {
+                    clearInterval(iv);
+                    processing = false;
+                    resultsDone = true;
+                    setBtnOn('bProc', false);
+                    document.getElementById('bProc').textContent = '4 · DONE';
+                    document.getElementById('ps6').className = 'pstep done';
+                    document.getElementById('p3').className = 'pill p-ok';
+                    document.getElementById('p3').textContent = 'MODEL READY';
+                    setStatus('3D & 2D models ready — drag 3D view to rotate', 'var(--grn)');
+                    log('model complete: ' + artifactShape + ' — all results available', 'lg');
+                    document.getElementById('compStatus').textContent = 'DONE';
+                    document.getElementById('compStatus').className = 'live';
+                    setStep(6);
+                }
+            }, 60);
+        }
+
+        function genComps() {
+            const mats = [{
+                n: 'CERAMIC',
+                col: '#f09a1e'
+            }, {
+                n: 'STONE',
+                col: '#5090a0'
+            }, {
+                n: 'METAL',
+                col: '#00d48a'
+            }, {
+                n: 'ORGANIC',
+                col: '#70a040'
+            }, {
+                n: 'MINERAL',
+                col: '#9060d0'
+            }];
+            const picked = mats.sort(() => Math.random() - 0.5).slice(0, 4);
+            let rem = 100;
+            const comps = picked.map((m, i) => {
+                const p = i === picked.length - 1 ? rem : Math.floor(Math.random() * (rem - (picked.length - i - 1) * 5)) + 5;
+                rem -= p;
+                return {
+                    ...m,
+                    p
+                };
+            });
+            const cw = document.getElementById('compWrap');
+            cw.innerHTML = '';
+            comps.forEach(c => {
+                cw.innerHTML += '<div class="ci"><div class="ch"><span class="cn">' + c.n + '</span><span class="cpct" style="color:' + c.col + '">' + c.p + '%</span></div><div class="ct"><div class="cf" id="cf' + c.n + '" style="width:0;background:' + c.col + '"></div></div></div>';
+            });
+            setTimeout(() => comps.forEach(c => {
+                const el = document.getElementById('cf' + c.n);
+                if (el) el.style.width = c.p + '%';
+            }), 300);
+        }
+
+        function doStop() {
+            droneScanning = false;
+            snakeScanning = false;
+            processing = false;
+            drilling = false;
+            retracting = false;
+            ['bDrone', 'bSnake', 'bProc', 'bMark'].forEach(id => setBtnOn(id, false));
+            document.getElementById('p3').className = 'pill p-warn';
+            document.getElementById('p3').textContent = 'STOPPED';
+            setStatus('all operations stopped', 'var(--red)');
+            log('STOP — operations halted', 'lr');
+        }
+
+        function doDrill(on) {
+            drilling = on;
+            document.getElementById('btnDrill').classList.toggle('a-drill', on && !document.getElementById('btnDrill').classList.contains('disabled'));
+            if (on && !document.getElementById('btnDrill').classList.contains('disabled')) log('drill engaged', 'lg');
+        }
+
+        function doRet(on) {
+            retracting = on;
+            document.getElementById('btnRet').classList.toggle('a-ret', on && !document.getElementById('btnRet').classList.contains('disabled'));
+            if (on && !document.getElementById('btnRet').classList.contains('disabled')) log('retract engaged', 'la');
+        }
+
+        const joyOuter = document.getElementById('joyOuter'),
+            joyKnob = document.getElementById('joyKnob');
+        const JR = 39;
+
+        function joyMove(cx, cy, rect) {
+            let dx = cx - rect.left - rect.width / 2,
+                dy = cy - rect.top - rect.height / 2;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > JR) {
+                dx = dx / dist * JR;
+                dy = dy / dist * JR;
+            }
+            joyX = dx / JR;
+            joyY = dy / JR;
+            joyKnob.style.transform = 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px))';
+        }
+
+        function joyReset() {
+            joyX = 0;
+            joyY = 0;
+            joyActive = false;
+            joyKnob.style.transform = 'translate(-50%,-50%)';
+        }
+        joyOuter.addEventListener('mousedown', e => {
+            joyActive = true;
+            joyMove(e.clientX, e.clientY, joyOuter.getBoundingClientRect());
+        });
+        window.addEventListener('mousemove', e => {
+            if (joyActive) joyMove(e.clientX, e.clientY, joyOuter.getBoundingClientRect());
+        });
+        window.addEventListener('mouseup', () => {
+            if (joyActive) joyReset();
+        });
+        joyOuter.addEventListener('touchstart', e => {
+            joyActive = true;
+            joyMove(e.touches[0].clientX, e.touches[0].clientY, joyOuter.getBoundingClientRect());
+        }, {
+            passive: true
+        });
+        window.addEventListener('touchmove', e => {
+            if (joyActive) joyMove(e.touches[0].clientX, e.touches[0].clientY, joyOuter.getBoundingClientRect());
+        }, {
+            passive: true
+        });
+        window.addEventListener('touchend', () => {
+            if (joyActive) joyReset();
+        });
+        c3.addEventListener('mousedown', e => {
+            drag3d = true;
+            lastMx = e.clientX;
+        });
+        window.addEventListener('mouseup', () => {
+            drag3d = false;
+        });
+        window.addEventListener('mousemove', e => {
+            if (drag3d) {
+                rotY3d += (e.clientX - lastMx) * 0.03;
+                lastMx = e.clientX;
+            }
+        });
+
+        function drawRadar() {
+            const W = 172,
+                H = 172,
+                cx = 86,
+                cy = 86,
+                R = 78;
+            rCtx.fillStyle = '#040608';
+            rCtx.fillRect(0, 0, W, H);
+            rCtx.strokeStyle = '#0c1620';
+            rCtx.lineWidth = 0.5;
+            [.25, .5, .75, 1].forEach(f => {
+                rCtx.beginPath();
+                rCtx.arc(cx, cy, R * f, 0, Math.PI * 2);
+                rCtx.stroke();
+            });
+            for (let i = 0; i < 12; i++) {
+                rCtx.beginPath();
+                rCtx.moveTo(cx, cy);
+                rCtx.lineTo(cx + Math.cos(i * Math.PI / 6) * R, cy + Math.sin(i * Math.PI / 6) * R);
+                rCtx.stroke();
+            }
+            const sw = radarA % (Math.PI * 2);
+            for (let i = 0; i < 55; i++) {
+                const a = sw - i * 0.045;
+                rCtx.beginPath();
+                rCtx.moveTo(cx, cy);
+                rCtx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+                rCtx.strokeStyle = 'rgba(0,200,138,' + (((55 - i) / 55 * 0.28)) + ')';
+                rCtx.lineWidth = 2;
+                rCtx.stroke();
+            }
+            rCtx.beginPath();
+            rCtx.moveTo(cx, cy);
+            rCtx.lineTo(cx + Math.cos(sw) * R, cy + Math.sin(sw) * R);
+            rCtx.strokeStyle = 'rgba(0,212,138,.8)';
+            rCtx.lineWidth = 1.5;
+            rCtx.stroke();
+            if (anomalyBlobs.length > 0 && droneDone) {
+                anomalyBlobs.forEach((b, i) => {
+                    const bx = cx + (b.x - 0.5) * R * 1.8,
+                        by = cy + (b.y - 0.5) * R * 1.8;
+                    const isMarked = marked && i === markedBlobIdx;
+                    const blink = Math.sin(T * 0.18 + i * 2) > 0;
+                    rCtx.fillStyle = isMarked ? 'rgba(255,170,0,' + (blink ? 0.9 : 0.2) + ')' : 'rgba(0,200,255,' + (blink ? 0.6 : 0.1) + ')';
+                    rCtx.beginPath();
+                    rCtx.arc(bx, by, isMarked ? 4 : 3, 0, Math.PI * 2);
+                    rCtx.fill();
+                    if (isMarked && blink) {
+                        rCtx.strokeStyle = 'rgba(255,170,0,.3)';
+                        rCtx.lineWidth = 1;
+                        rCtx.beginPath();
+                        rCtx.arc(bx, by, 7, 0, Math.PI * 2);
+                        rCtx.stroke();
+                    }
+                    if (!isMarked) {
+                        rCtx.strokeStyle = 'rgba(0,200,255,.15)';
+                        rCtx.lineWidth = 0.5;
+                        rCtx.beginPath();
+                        rCtx.arc(bx, by, 5, 0, Math.PI * 2);
+                        rCtx.stroke();
+                    }
+                });
+            }
+            if (depth > 0.02) {
+                const rx = cx + (robotX - 0.5) * R * 1.8,
+                    ry = cy + (0.55 - 0.5) * R * 1.8;
+                rCtx.fillStyle = '#00d48a';
+                rCtx.beginPath();
+                rCtx.arc(rx, ry, 4, 0, Math.PI * 2);
+                rCtx.fill();
+                rCtx.strokeStyle = 'rgba(0,212,138,.4)';
+                rCtx.lineWidth = 1;
+                rCtx.beginPath();
+                rCtx.arc(rx, ry, 7 + Math.sin(T * 0.15) * 2, 0, Math.PI * 2);
+                rCtx.stroke();
+                rCtx.fillStyle = 'rgba(0,212,138,.7)';
+                rCtx.font = '7px IBM Plex Mono,monospace';
+                rCtx.fillText('ROBOT', rx + 6, ry + 3);
+            }
+            if (droneScanning || droneDone) {
+                const dx2 = cx + (droneXpos - 0.5) * R * 1.6,
+                    dy2 = cy - 28;
+                rCtx.fillStyle = 'rgba(32,128,255,.8)';
+                rCtx.beginPath();
+                rCtx.arc(dx2, dy2, 3, 0, Math.PI * 2);
+                rCtx.fill();
+                rCtx.fillStyle = 'rgba(32,128,255,.5)';
+                rCtx.font = '7px IBM Plex Mono,monospace';
+                rCtx.fillText('DRONE', dx2 + 5, dy2 + 3);
+            }
+            rCtx.fillStyle = 'rgba(0,212,138,.15)';
+            rCtx.beginPath();
+            rCtx.arc(cx, cy, 3, 0, Math.PI * 2);
+            rCtx.fill();
+            rCtx.fillStyle = '#00d48a';
+            rCtx.beginPath();
+            rCtx.arc(cx, cy, 1.8, 0, Math.PI * 2);
+            rCtx.fill();
+            rCtx.strokeStyle = '#0c2010';
+            rCtx.lineWidth = 1;
+            rCtx.beginPath();
+            rCtx.arc(cx, cy, R, 0, Math.PI * 2);
+            rCtx.stroke();
+            rCtx.fillStyle = 'rgba(0,130,80,.3)';
+            rCtx.font = '7px IBM Plex Mono,monospace';
+            ['10m', '20m', '40m'].forEach((l, i) => {
+                rCtx.fillText(l, cx + 3, cy - R * [.25, .5, 1][i] + 4);
+            });
+        }
+
+        function drawWave() {
+            const W = 188,
+                H = 66;
+            wCtx.fillStyle = '#040608';
+            wCtx.fillRect(0, 0, W, H);
+            wCtx.strokeStyle = '#0c1620';
+            wCtx.lineWidth = 0.5;
+            for (let y = 0; y < H; y += 16) {
+                wCtx.beginPath();
+                wCtx.moveTo(0, y);
+                wCtx.lineTo(W, y);
+                wCtx.stroke();
+            }
+            for (let x = 0; x < W; x += 36) {
+                wCtx.beginPath();
+                wCtx.moveTo(x, 0);
+                wCtx.lineTo(x, H);
+                wCtx.stroke();
+            }
+            const active = droneScanning || snakeScanning || snakeDone;
+            if (active) {
+                wCtx.beginPath();
+                wCtx.strokeStyle = 'rgba(0,200,255,.2)';
+                wCtx.lineWidth = 0.8;
+                for (let x = 0; x <= W; x++) {
+                    const p = x / W,
+                        y = H / 2 + Math.sin(p * Math.PI * 9 + T * 0.14) * 8 * Math.sin(p * Math.PI);
+                    x === 0 ? wCtx.moveTo(x, y) : wCtx.lineTo(x, y);
+                }
+                wCtx.stroke();
+                const ex = W * 0.6 + Math.sin(T * 0.08) * 16;
+                wCtx.beginPath();
+                wCtx.strokeStyle = 'rgba(255,170,0,.9)';
+                wCtx.lineWidth = 1.8;
+                for (let x = Math.max(0, ex - 28); x <= Math.min(W, ex + 28); x++) {
+                    const dx = (x - ex) / 10,
+                        y = H / 2 + Math.sin(dx * Math.PI * 2) * 18 * Math.exp(-dx * dx * .4);
+                    x === Math.max(0, ex - 28) ? wCtx.moveTo(x, y) : wCtx.lineTo(x, y);
+                }
+                wCtx.stroke();
+                wCtx.fillStyle = 'rgba(255,170,0,.7)';
+                wCtx.beginPath();
+                wCtx.arc(ex, H / 2, 2, 0, Math.PI * 2);
+                wCtx.fill();
+                wCtx.fillStyle = 'rgba(255,170,0,.5)';
+                wCtx.font = '7px IBM Plex Mono,monospace';
+                wCtx.fillText('echo', ex - 8, H / 2 - 12);
+            } else {
+                wCtx.fillStyle = '#2a3a50';
+                wCtx.font = '8px IBM Plex Mono,monospace';
+                wCtx.textAlign = 'center';
+                wCtx.fillText('no signal', W / 2, H / 2 + 3);
+                wCtx.textAlign = 'left';
+            }
+        }
+
+        function drawDrone() {
+            const W = mc.width,
+                H = mc.height;
+            mCtx.fillStyle = '#04070e';
+            mCtx.fillRect(0, 0, W, H);
+            const skyH = H * 0.28;
+            mCtx.fillStyle = '#060c16';
+            mCtx.fillRect(0, 0, W, skyH);
+            for (let i = 0; i < 25; i++) {
+                const sx = ((i * 137 + T * .25) % W),
+                    sy = ((i * 89) % (skyH * .8));
+                mCtx.fillStyle = 'rgba(160,190,255,' + (.15 + Math.sin(i + T * .008) * .08) + ')';
+                mCtx.fillRect(sx, sy, 1, 1);
+            }
+            mCtx.fillStyle = '#080f08';
+            mCtx.fillRect(0, skyH, W, H - skyH);
+            for (let x = 0; x < W; x += 14) {
+                for (let y = skyH; y < H; y += 14) {
+                    const v = Math.sin(x * .1 + y * .07) * .5 + .5;
+                    mCtx.fillStyle = 'rgba(' + (Math.round(12 + v * 10)) + ',' + (Math.round(22 + v * 12)) + ',' + (Math.round(8 + v * 6)) + ',.5)';
+                    mCtx.fillRect(x, y, 13, 13);
+                }
+            }
+            if (droneDone && anomalyBlobs.length > 0) {
+                anomalyBlobs.forEach((b, i) => {
+                    const bx = b.x * W,
+                        by = skyH + b.y * (H - skyH) * 0.7;
+                    const isMarked = marked && i === markedBlobIdx;
+                    const pulse = .4 + Math.sin(T * .1 + i) * .2;
+                    const col = isMarked ? 'rgba(255,170,0,' : 'rgba(0,150,220,';
+                    const sz = b.r * W * .5;
+                    for (let ring = 3; ring >= 0; ring--) {
+                        mCtx.fillStyle = col + (pulse * (1 - ring * .18) * .25) + ')';
+                        mCtx.beginPath();
+                        mCtx.ellipse(bx, by, sz * (1 + ring * .2), sz * .4 * (1 + ring * .2), .1, 0, Math.PI * 2);
+                        mCtx.fill();
+                    }
+                    mCtx.strokeStyle = isMarked ? 'rgba(255,170,0,' + (.7 + Math.sin(T * .15) * .25) + ')' : 'rgba(0,180,255,.4)';
+                    mCtx.lineWidth = isMarked ? 1.5 : .8;
+                    mCtx.setLineDash(isMarked ? [] : [3, 4]);
+                    mCtx.beginPath();
+                    mCtx.ellipse(bx, by, sz, sz * .4, .1, 0, Math.PI * 2);
+                    mCtx.stroke();
+                    mCtx.setLineDash([]);
+                    mCtx.fillStyle = isMarked ? 'rgba(255,170,0,.8)' : 'rgba(0,200,255,.5)';
+                    mCtx.font = '8px IBM Plex Mono,monospace';
+                    mCtx.fillText(isMarked ? 'TARGET' : 'anomaly', bx - 22, by - sz * .5 - 5);
+                });
+            }
+            const dxPx = droneXpos * W,
+                dyPx = skyH * 0.5 + Math.sin(T * .012) * 14;
+            droneXpos = 0.5 + Math.sin(T * .016) * .22;
+            const propA = T * .32;
+            [
+                [-15, -3],
+                [15, -3],
+                [-10, -11],
+                [10, -11]
+            ].forEach(([dx, dy], i) => {
+                mCtx.save();
+                mCtx.translate(dxPx + dx, dyPx + dy);
+                mCtx.rotate(propA * (i % 2 === 0 ? 1 : -1));
+                mCtx.strokeStyle = 'rgba(160,190,210,.65)';
+                mCtx.lineWidth = 1;
+                mCtx.beginPath();
+                mCtx.moveTo(-6, 0);
+                mCtx.lineTo(6, 0);
+                mCtx.stroke();
+                mCtx.beginPath();
+                mCtx.moveTo(0, -6);
+                mCtx.lineTo(0, 6);
+                mCtx.stroke();
+                mCtx.restore();
+            });
+            mCtx.fillStyle = '#8090a0';
+            mCtx.beginPath();
+            mCtx.moveTo(dxPx, dyPx - 6);
+            mCtx.lineTo(dxPx + 15, dyPx);
+            mCtx.lineTo(dxPx + 15, dyPx + 4);
+            mCtx.lineTo(dxPx - 15, dyPx + 4);
+            mCtx.lineTo(dxPx - 15, dyPx);
+            mCtx.closePath();
+            mCtx.fill();
+            mCtx.fillStyle = '#283848';
+            mCtx.fillRect(dxPx - 3, dyPx + 4, 6, 7);
+            if (droneScanning || droneDone) {
+                const beam = 100 + (dyPx) * 0.3,
+                    gX = dxPx - beam / 2,
+                    gW = beam;
+                const sweepX = gX + ((droneSweep * W * 0.4) % (gW));
+                mCtx.strokeStyle = 'rgba(60,130,255,.4)';
+                mCtx.lineWidth = 1;
+                mCtx.setLineDash([3, 5]);
+                mCtx.beginPath();
+                mCtx.moveTo(sweepX, dyPx + 11);
+                mCtx.lineTo(sweepX - (sweepX - dxPx) * 0.1, skyH);
+                mCtx.stroke();
+                mCtx.setLineDash([]);
+                for (let row = 0; row < 5; row++) {
+                    const ry = skyH + row * 22,
+                        fade = 1 - row / 6;
+                    for (let px = 0; px < gW; px += 5) {
+                        const v = Math.sin((px + T * 2) * 0.1 + (row + 1)) * .5 + .5,
+                            blur = row * .1;
+                        mCtx.fillStyle = 'rgba(' + (Math.round(30 + v * 50)) + ',' + (Math.round(90 + v * 70)) + ',' + (Math.round(160 + v * 40)) + ',' + ((0.45 - blur * .35) * fade) + ')';
+                        mCtx.fillRect(gX + px, ry, 4, 20);
+                    }
+                }
+                mCtx.fillStyle = 'rgba(100,170,255,.3)';
+                mCtx.font = '7px IBM Plex Mono,monospace';
+                mCtx.fillText('GPR RETURNS — LOW RES (aerial)', gX, skyH - 5);
+            }
+            mCtx.fillStyle = 'rgba(140,180,210,.4)';
+            mCtx.font = '8px IBM Plex Mono,monospace';
+            mCtx.fillText('ALT: ' + (Math.round(dyPx * .55 + 38)) + 'm', dxPx - 24, dyPx - 14);
+        }
+
+        function drawSnake() {
+            const W = mc.width,
+                H = mc.height;
+            mCtx.fillStyle = '#04070e';
+            mCtx.fillRect(0, 0, W, H);
+            const sY = Math.round(H * .2);
+            mCtx.fillStyle = '#070c06';
+            mCtx.fillRect(0, 0, W, sY);
+            for (let x = 0; x < W; x++) {
+                const h = 3 + Math.sin(x * .07 + T * .014) * 2 + Math.sin(x * .22) * 1;
+                mCtx.fillStyle = 'rgba(40,100,20,.7)';
+                mCtx.fillRect(x, sY - Math.round(h), 1, Math.round(h) + 1);
+            }
+            const layers = [{
+                y: sY,
+                h: H * .2,
+                c: '#180f06'
+            }, {
+                y: sY + H * .2,
+                h: H * .18,
+                c: '#1a1008'
+            }, {
+                y: sY + H * .38,
+                h: H * .22,
+                c: '#131610'
+            }, {
+                y: sY + H * .6,
+                h: H,
+                c: '#0f1216'
+            }];
+            layers.forEach(l => {
+                mCtx.fillStyle = l.c;
+                mCtx.fillRect(0, l.y, W, l.h);
+                for (let x = 0; x < W; x += 3) {
+                    const v = Math.sin(x * .11 + l.y * .07) * .5 + .5;
+                    mCtx.fillStyle = 'rgba(' + (Math.round(25 * v)) + ',' + (Math.round(18 * v)) + ',' + (Math.round(10 * v)) + ',.25)';
+                    mCtx.fillRect(x, l.y, 2, l.h);
+                }
+            });
+            for (let i = 0; i < 5; i++) {
+                const ly = sY + i * (H - sY) / 5;
+                mCtx.strokeStyle = 'rgba(50,35,15,.2)';
+                mCtx.lineWidth = .5;
+                mCtx.setLineDash([2, 7]);
+                mCtx.beginPath();
+                mCtx.moveTo(0, ly);
+                mCtx.lineTo(W, ly);
+                mCtx.stroke();
+                mCtx.setLineDash([]);
+            }
+            if (marked) {
+                const tx = markedX * W,
+                    ty = sY + markedY * (H - sY) * .75;
+                const pulse = .3 + Math.sin(T * .1) * .15;
+                mCtx.strokeStyle = 'rgba(255,170,0,' + pulse * .8 + ')';
+                mCtx.lineWidth = 1;
+                mCtx.setLineDash([4, 5]);
+                mCtx.beginPath();
+                mCtx.moveTo(tx, sY);
+                mCtx.lineTo(tx, ty);
+                mCtx.stroke();
+                mCtx.setLineDash([]);
+                mCtx.fillStyle = 'rgba(255,170,0,' + pulse * .1 + ')';
+                mCtx.beginPath();
+                mCtx.ellipse(tx, ty, 30, 16, .1, 0, Math.PI * 2);
+                mCtx.fill();
+                mCtx.strokeStyle = 'rgba(255,170,0,' + pulse * .7 + ')';
+                mCtx.lineWidth = 1;
+                mCtx.beginPath();
+                mCtx.ellipse(tx, ty, 30, 16, .1, 0, Math.PI * 2);
+                mCtx.stroke();
+                mCtx.fillStyle = 'rgba(255,170,0,.7)';
+                mCtx.font = '8px IBM Plex Mono,monospace';
+                mCtx.fillText('TARGET', tx - 20, ty - 22);
+            }
+            if (joyActive) {
+                robotX = Math.max(.08, Math.min(.92, robotX + joyX * .003));
+                robotLean = joyX * 10;
+            } else {
+                robotLean *= .85;
+            }
+            if (drilling) depth = Math.min(2.5, depth + (.0008 + Math.abs(joyY) * .001));
+            if (retracting) depth = Math.max(0, depth - .001);
+            const cx = W * robotX,
+                maxY = sY + depth * (H - sY) * .9;
+            mCtx.strokeStyle = 'rgba(0,150,80,.1)';
+            mCtx.lineWidth = 10;
+            mCtx.beginPath();
+            mCtx.moveTo(cx, sY);
+            mCtx.lineTo(cx, maxY);
+            mCtx.stroke();
+            const segs = 14,
+                pts = [];
+            for (let s = 0; s <= segs; s++) {
+                const t3 = s / segs,
+                    sy2 = sY + t3 * (maxY - sY),
+                    wave = Math.sin(sy2 * .055 + T * .1) * 4 * (1 - t3 * .35),
+                    lean = robotLean * t3;
+                pts.push({
+                    x: cx + wave + lean,
+                    y: sy2
+                });
+            }
+            for (let s = segs - 1; s >= 0; s--) {
+                const p = pts[s],
+                    np = pts[s + 1],
+                    prog = (segs - s) / segs,
+                    w = 9 - prog * 1.8;
+                const ang = Math.atan2(np.y - p.y, np.x - p.x),
+                    nx2 = Math.cos(ang + Math.PI / 2) * w / 2,
+                    ny2 = Math.sin(ang + Math.PI / 2) * w / 2;
+                mCtx.beginPath();
+                mCtx.moveTo(p.x + nx2, p.y + ny2);
+                mCtx.lineTo(np.x + nx2, np.y + ny2);
+                mCtx.lineTo(np.x - nx2, np.y - ny2);
+                mCtx.lineTo(p.x - nx2, p.y - ny2);
+                mCtx.closePath();
+                mCtx.fillStyle = 'rgba(' + (Math.round(8 + prog * 12)) + ',' + (Math.round(90 + prog * 55)) + ',' + (Math.round(55 + prog * 25)) + ',' + (.5 + prog * .4) + ')';
+                mCtx.fill();
+                const screwP = (T * .12 + s * .65) % (Math.PI * 2);
+                for (let ring = 0; ring < 2; ring++) {
+                    const ry2 = p.y + (np.y - p.y) * ring,
+                        rx2 = p.x + (np.x - p.x) * ring,
+                        sa = screwP + ring * Math.PI;
+                    const ex2 = rx2 + Math.cos(ang + Math.PI / 2 + sa) * w * .44,
+                        ey2 = ry2 + Math.sin(ang + Math.PI / 2 + sa) * w * .44;
+                    mCtx.strokeStyle = 'rgba(0,' + (Math.round(150 + prog * 55)) + ',' + (Math.round(90 + prog * 25)) + ',.45)';
+                    mCtx.lineWidth = 1.1;
+                    mCtx.beginPath();
+                    mCtx.arc(ex2, ey2, 1.1, 0, Math.PI * 2);
+                    mCtx.stroke();
+                }
+            }
+            const hp = pts[segs];
+            mCtx.save();
+            mCtx.translate(hp.x, hp.y);
+            mCtx.rotate(robotLean * .05);
+            mCtx.fillStyle = '#00d48a';
+            mCtx.beginPath();
+            mCtx.moveTo(0, -7);
+            mCtx.lineTo(-5, 0);
+            mCtx.lineTo(5, 0);
+            mCtx.closePath();
+            mCtx.fill();
+            mCtx.fillStyle = '#008f5e';
+            mCtx.beginPath();
+            mCtx.moveTo(0, 0);
+            mCtx.lineTo(-4, 8);
+            mCtx.lineTo(4, 8);
+            mCtx.closePath();
+            mCtx.fill();
+            if (drilling) {
+                for (let i = 0; i < 4; i++) {
+                    const a = T * .45 + i * Math.PI / 2;
+                    mCtx.fillStyle = 'rgba(0,220,140,' + (.5 - i * .1) + ')';
+                    mCtx.beginPath();
+                    mCtx.arc(Math.cos(a) * 2.5, 9 + Math.random() * 5, 1.2, 0, Math.PI * 2);
+                    mCtx.fill();
+                }
+            }
+            mCtx.restore();
+            if (snakeScanning) {
+                const wR = (T * 2) % 70 + 8;
+                for (let a = 0; a < 10; a++) {
+                    const wa = a / 10 * Math.PI * 2;
+                    mCtx.strokeStyle = 'rgba(0,200,255,' + Math.max(0, .55 - wR / 75) + ')';
+                    mCtx.lineWidth = .7;
+                    mCtx.beginPath();
+                    mCtx.moveTo(hp.x, hp.y);
+                    mCtx.lineTo(hp.x + Math.cos(wa) * wR * .9, hp.y + Math.sin(wa) * wR * .4);
+                    mCtx.stroke();
+                }
+                mCtx.strokeStyle = 'rgba(0,200,255,' + Math.max(0, .35 - wR / 90) + ')';
+                mCtx.lineWidth = .5;
+                mCtx.beginPath();
+                mCtx.ellipse(hp.x, hp.y, wR * .9, wR * .4, 0, 0, Math.PI * 2);
+                mCtx.stroke();
+            }
+            mCtx.strokeStyle = 'rgba(0,180,80,.12)';
+            mCtx.lineWidth = 1;
+            mCtx.beginPath();
+            mCtx.moveTo(0, sY);
+            mCtx.lineTo(W, sY);
+            mCtx.stroke();
+            mCtx.fillStyle = 'rgba(0,180,80,.28)';
+            mCtx.font = '8px IBM Plex Mono,monospace';
+            mCtx.fillText('SURFACE', 5, sY - 5);
+            for (let d = 0.5; d <= 2.5; d += .5) {
+                const dy = sY + d / 2.5 * (H - sY) * .9;
+                mCtx.fillStyle = 'rgba(70,110,90,.3)';
+                mCtx.fillText(d.toFixed(1) + 'm', 4, dy + 4);
+                mCtx.strokeStyle = 'rgba(70,110,90,.1)';
+                mCtx.lineWidth = .5;
+                mCtx.setLineDash([2, 6]);
+                mCtx.beginPath();
+                mCtx.moveTo(22, dy);
+                mCtx.lineTo(W, dy);
+                mCtx.stroke();
+                mCtx.setLineDash([]);
+            }
+        }
+
+        function drawResults() {
+            const W = mc.width,
+                H = mc.height;
+            mCtx.fillStyle = '#04070e';
+            mCtx.fillRect(0, 0, W, H);
+            if (!resultsDone && !processing) {
+                mCtx.fillStyle = '#2a4060';
+                mCtx.font = '11px IBM Plex Mono,monospace';
+                mCtx.textAlign = 'center';
+                mCtx.fillText('complete pipeline to generate results', W / 2, H / 2);
+                mCtx.textAlign = 'left';
+                return;
+            }
+            mCtx.fillStyle = 'rgba(0,30,20,.5)';
+            mCtx.fillRect(0, 0, W, H);
+            mCtx.fillStyle = 'rgba(0,212,138,.1)';
+            mCtx.font = '9px IBM Plex Mono,monospace';
+            mCtx.textAlign = 'center';
+            mCtx.fillText('3D + 2D results rendered below', W / 2, H / 2 - 8);
+            mCtx.fillStyle = 'rgba(0,212,138,.22)';
+            mCtx.fillText('drag 3D panel to rotate', W / 2, H / 2 + 10);
+            mCtx.textAlign = 'left';
+            if (processing) {
+                mCtx.fillStyle = 'rgba(0,200,255,.2)';
+                mCtx.fillRect(0, H - 4, W * procProg, 4);
+                mCtx.fillStyle = 'rgba(0,200,255,.5)';
+                mCtx.font = '9px IBM Plex Mono,monospace';
+                mCtx.textAlign = 'center';
+                mCtx.fillText('processing: ' + Math.round(procProg * 100) + '%', W / 2, H - 14);
+                mCtx.textAlign = 'left';
+            }
+        }
+
+        function draw3D() {
+            const W = c3.width || 200,
+                H = c3.height || 150;
+            ctx3.fillStyle = '#04070e';
+            ctx3.fillRect(0, 0, W, H);
+            if (!resultsDone && procProg < .1) return;
+            const prog = processing ? procProg : 1;
+            if (!drag3d) rotY3d += .01;
+            const cx = W / 2,
+                cy = H / 2,
+                sc = Math.min(W, H) * .28 * prog,
+                s = artifactSeed;
+            const pts = [],
+                rows = 24,
+                cols = 18;
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const phi = ((i / (rows - 1)) - .5) * Math.PI,
+                        theta = (j / cols) * Math.PI * 2 + rotY3d;
+                    let r = 1;
+                    if (artifactShape === 'urn') {
+                        const t3 = i / (rows - 1);
+                        r = .4 + Math.abs(Math.sin(t3 * Math.PI)) * .6 + .12 * Math.cos(phi * 4) * Math.sin(theta * 2) * s;
+                        if (t3 < .1 || t3 > .9) r *= .45 + s * .2;
+                    } else if (artifactShape === 'tablet') {
+                        r = (.48 + .08 * Math.sin(theta + s * 2)) * (1 - Math.abs(Math.sin(theta)) * .52);
+                    } else if (artifactShape === 'statue') {
+                        const t3 = i / (rows - 1);
+                        r = (t3 < .3 ? .8 - t3 * .5 : t3 < .6 ? .6 + Math.sin((t3 - .3) * Math.PI * 3) * .28 : .65 - t3 * .28) + .07 * Math.sin(theta * 3 + s * 5) * Math.cos(phi * 2);
+                    } else if (artifactShape === 'vessel') {
+                        const t3 = i / (rows - 1);
+                        r = (.28 + Math.sin(t3 * Math.PI) * .68) * (.88 + .1 * Math.sin(theta * 4 + s * 3));
+                    } else if (artifactShape === 'jar') {
+                        const t3 = i / (rows - 1);
+                        r = (.5 + Math.sin(t3 * Math.PI) * .45 + .08 * Math.cos(t3 * Math.PI * 4)) * (.9 + .07 * Math.sin(theta * 3));
+                    } else {
+                        r = .55 + .22 * Math.sin(phi * 3 + s * 4) + .13 * Math.cos(theta * 5 + s * 2);
+                    }
+                    r = Math.max(.18, r * .88);
+                    const x3 = r * Math.cos(phi) * Math.cos(theta),
+                        y3 = r * Math.sin(phi) * 1.18,
+                        z3 = r * Math.cos(phi) * Math.sin(theta);
+                    const ca = .28,
+                        px2 = cx + (x3 * Math.cos(ca) - z3 * Math.sin(ca)) * sc,
+                        py2 = cy + (-y3 * .98 + (x3 * Math.sin(ca) + z3 * Math.cos(ca)) * .1) * sc;
+                    const vis = z3 * Math.cos(ca) + x3 * Math.sin(ca);
+                    const mat = Math.sin(theta * 3.1 + phi * 2.2 + s * 10) > .65 ? 'stone' : Math.cos(theta * 1.8 + phi * 3.4 + s * 7) > .72 ? 'metal' : 'ceramic';
+                    pts.push({
+                        px: px2,
+                        py: py2,
+                        vis,
+                        mat
+                    });
+                }
+            }
+            pts.sort((a, b) => a.vis - b.vis);
+            const cmap = {
+                ceramic: 'rgba(235,148,25,',
+                stone: 'rgba(55,95,115,',
+                metal: 'rgba(0,195,135,'
+            };
+            pts.forEach(p => {
+                if (p.vis < -.05) return;
+                const br = (p.vis + 1) / 2,
+                    alpha = (.18 + br * .72) * prog;
+                ctx3.fillStyle = cmap[p.mat] + alpha.toFixed(2) + ')';
+                const sz = Math.max(1.4, br * 4.2 * prog);
+                ctx3.beginPath();
+                ctx3.arc(p.px, p.py, sz, 0, Math.PI * 2);
+                ctx3.fill();
+            });
+            const leg = [
+                ['ceramic', '#eb941a'],
+                ['stone', '#375f73'],
+                ['metal', '#00c387']
+            ];
+            leg.forEach(([n, c], i) => {
+                ctx3.fillStyle = c;
+                ctx3.fillRect(6, 6 + i * 14, 8, 8);
+                ctx3.fillStyle = 'rgba(140,190,210,.6)';
+                ctx3.font = '8px IBM Plex Mono,monospace';
+                ctx3.fillText(n, 18, 13 + i * 14);
+            });
+            ctx3.fillStyle = 'rgba(0,200,200,.25)';
+            ctx3.font = '7px IBM Plex Mono,monospace';
+            ctx3.textAlign = 'right';
+            ctx3.fillText(artifactShape.toUpperCase() + ' · drag to rotate', W - 5, H - 5);
+            ctx3.textAlign = 'left';
+            if (processing) {
+                ctx3.fillStyle = 'rgba(0,212,138,.2)';
+                ctx3.fillRect(0, H - 3, W * procProg, 3);
+            }
+        }
+
+        function draw2D() {
+            const W = c2.width || 200,
+                H = c2.height || 150;
+            ctx2.fillStyle = '#04070e';
+            ctx2.fillRect(0, 0, W, H);
+            if (!resultsDone && procProg < .05) return;
+            const prog = processing ? procProg : 1,
+                s = artifactSeed;
+            const cx = W * .38,
+                cy = H * .5,
+                rx = W * .28 * prog,
+                ry = H * .3 * prog;
+            ctx2.strokeStyle = 'rgba(30,80,60,.4)';
+            ctx2.lineWidth = .5;
+            for (let y = 20; y < H; y += 18) {
+                ctx2.beginPath();
+                ctx2.moveTo(0, y);
+                ctx2.lineTo(W, y);
+                ctx2.stroke();
+            }
+            for (let d = 0; d <= 3; d += .5) {
+                const y = 20 + d / 3 * (H - 30);
+                ctx2.fillStyle = 'rgba(60,100,80,.3)';
+                ctx2.font = '7px IBM Plex Mono,monospace';
+                ctx2.fillText(d.toFixed(1) + 'm', W - 26, y + 4);
+            }
+            ctx2.strokeStyle = 'rgba(0,180,100,.15)';
+            ctx2.lineWidth = 1;
+            ctx2.beginPath();
+            ctx2.moveTo(0, 20);
+            ctx2.lineTo(W - 30, 20);
+            ctx2.stroke();
+            ctx2.fillStyle = 'rgba(0,180,100,.3)';
+            ctx2.font = '7px IBM Plex Mono,monospace';
+            ctx2.fillText('SFC', 0, 16);
+            const lyrs = [{
+                y: .08,
+                h: .15,
+                c: 'rgba(30,20,10,'
+            }, {
+                y: .23,
+                h: .2,
+                c: 'rgba(22,18,10,'
+            }, {
+                y: .43,
+                h: .22,
+                c: 'rgba(15,22,12,'
+            }, {
+                y: .65,
+                h: .35,
+                c: 'rgba(12,16,20,'
+            }];
+            lyrs.forEach(l => {
+                const yl = 20 + l.y * (H - 30),
+                    hl = l.h * (H - 30);
+                ctx2.fillStyle = l.c + '.6)';
+                ctx2.fillRect(0, yl, W - 30, hl);
+                for (let x = 0; x < W - 30; x += 3) {
+                    const v = Math.sin(x * .13 + yl * .09) * .5 + .5;
+                    ctx2.fillStyle = 'rgba(' + (Math.round(20 * v)) + ',' + (Math.round(15 * v)) + ',' + (Math.round(8 * v)) + ',.2)';
+                    ctx2.fillRect(x, yl, 2, hl);
+                }
+            });
+            const slices = 18;
+            for (let si = 0; si < slices; si++) {
+                const t3 = (si / (slices - 1)) * .95;
+                const sliceY = cy - ry * (1 - t3 * 1.8) + ry;
+                let halfW = rx * Math.sqrt(Math.max(0, 1 - Math.pow((si / (slices - 1) - .5) * 2, 2)));
+                if (artifactShape === 'tablet') halfW *= .55 + .05 * Math.sin(si * 1.2);
+                else if (artifactShape === 'urn') halfW *= .4 + Math.sin(t3 * Math.PI) * .6;
+                else if (artifactShape === 'vessel') halfW *= .3 + Math.sin(t3 * Math.PI) * .65;
+                halfW *= (.9 + .08 * Math.sin(si * 1.8 + s * 5));
+                const alpha = (.15 + t3 * .4) * prog;
+                ctx2.fillStyle = 'rgba(0,' + (Math.round(160 + si * 4)) + ',' + (Math.round(100 + si * 3)) + ',' + alpha + ')';
+                ctx2.fillRect(cx - halfW, sliceY, halfW * 2, Math.max(1, (H - 30) / slices * .9));
+                if (si % 3 === 0) {
+                    ctx2.strokeStyle = 'rgba(0,220,150,' + (.1 + t3 * .25) * prog + ')';
+                    ctx2.lineWidth = .5;
+                    ctx2.beginPath();
+                    ctx2.moveTo(cx - halfW, sliceY + 1);
+                    ctx2.lineTo(cx + halfW, sliceY + 1);
+                    ctx2.stroke();
+                }
+            }
+            ctx2.strokeStyle = 'rgba(0,220,150,' + .7 * prog + ')';
+            ctx2.lineWidth = 1.5;
+            ctx2.beginPath();
+            ctx2.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            ctx2.stroke();
+            for (let wi = 1; wi <= 2; wi++) {
+                ctx2.strokeStyle = 'rgba(255,170,0,' + .15 * prog + ')';
+                ctx2.lineWidth = .5;
+                ctx2.setLineDash([2, 4]);
+                ctx2.beginPath();
+                ctx2.ellipse(cx, cy, rx * (.5 + wi * .3), ry * (.5 + wi * .3), 0, 0, Math.PI * 2);
+                ctx2.stroke();
+                ctx2.setLineDash([]);
+            }
+            ctx2.fillStyle = 'rgba(0,220,150,' + .8 * prog + ')';
+            ctx2.beginPath();
+            ctx2.arc(cx, cy, 2.5, 0, Math.PI * 2);
+            ctx2.fill();
+            ctx2.fillStyle = 'rgba(255,170,0,.7)';
+            ctx2.font = '7px IBM Plex Mono,monospace';
+            ctx2.fillText(artifactShape.toUpperCase(), cx + rx + 5, cy + 4);
+            const w2 = (6 + s * 12).toFixed(1),
+                h2 = (8 + s * 18).toFixed(1);
+            ctx2.strokeStyle = 'rgba(0,200,200,.3)';
+            ctx2.lineWidth = .5;
+            ctx2.setLineDash([3, 5]);
+            ctx2.beginPath();
+            ctx2.moveTo(cx - rx, cy - ry - 8);
+            ctx2.lineTo(cx + rx, cy - ry - 8);
+            ctx2.stroke();
+            ctx2.setLineDash([]);
+            ctx2.fillStyle = 'rgba(0,200,200,.5)';
+            ctx2.font = '7px IBM Plex Mono,monospace';
+            ctx2.textAlign = 'center';
+            ctx2.fillText(w2 + 'cm', cx, cy - ry - 10);
+            ctx2.textAlign = 'left';
+        }
+
+        log('deep trace OS v2.1 ready', 'lg');
+        log('drone link established', 'li');
+        log('GPS fix: 3D locked', 'li');
+        log('begin with DRONE SCAN', 'la');
+
+        function loop() {
+            T++;
+            radarA += .032;
+            if (droneScanning) droneSweep += .03;
+            if (snakeScanning) {
+                waveTx += 6;
+                if (T % 12 === 0) document.getElementById('twv').textContent = waveTx;
+            }
+            if (T % 20 === 0) {
+                document.getElementById('tdep').textContent = depth.toFixed(2) + ' m';
+                document.getElementById('trpm').textContent = drilling ? (190 + Math.round(Math.random() * 40)) : 0;
+                bat = Math.max(10, bat - (Math.random() < .003 ? 1 : 0));
+                document.getElementById('tbat').textContent = bat + '%';
+                document.getElementById('tbat').className = 'tv' + (bat < 30 ? ' r' : bat < 55 ? ' w' : '');
+                document.getElementById('ttemp').textContent = (22 + depth * 3.8 + Math.sin(T * .01) * 1.2).toFixed(1) + '°C';
+                document.getElementById('tsig').textContent = (-38 - Math.round(depth * 11)) + ' dBm';
+                if (droneScanning || droneDone) document.getElementById('tdalt').textContent = Math.round(42 + Math.sin(T * .01) * 3) + 'm';
+            }
+            drawRadar();
+            drawWave();
+            if (tab === 'drone') drawDrone();
+            else if (tab === 'snake') drawSnake();
+            else drawResults();
+            draw3D();
+            draw2D();
+            requestAnimationFrame(loop);
+        }
+        setTimeout(loop, 120);
+    </script>
+</body>
+
+</html>
